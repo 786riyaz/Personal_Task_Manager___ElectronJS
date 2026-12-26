@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Quick add task</title>
+<style>
+  :root { color-scheme: light dark; --bg: #131e25; --field: #0f171c; --line: #2b3b45; --ink: #eef4f6; --mut: #9aaeb8; --brand: #4fd1c5 }
+  @media (prefers-color-scheme: light) { :root { --bg: #fff; --field: #f2f5f6; --line: #dbe4e7; --ink: #14252d; --mut: #566b75; --brand: #0f766e } }
+  * { box-sizing: border-box }
+  body { margin: 0; height: 100vh; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); color: var(--ink); border: 1px solid var(--brand); font: 14px 'Segoe UI', system-ui, sans-serif; overflow: hidden }
+  b { font-size: 13px }
+  textarea { flex: 1; resize: none; background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit }
+  textarea:focus { outline: 2px solid var(--brand) }
+  small { color: var(--mut) }
+</style>
+</head>
+<body>
+  <b>Add a task to My Day</b>
+  <textarea id="title" aria-label="Task" placeholder="What needs doing?" autofocus></textarea>
+  <small>e.g. Pay bill tomorrow 5pm #home !high<br>Enter to add · Shift+Enter for a new line · Esc to close</small>
+  <script>
+    const box = document.getElementById('title')
+    addEventListener('focus', () => box.focus())
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape') window.quick.close()
+      else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault()
+        if (!box.value.trim()) return
+        window.quick.add(box.value)
+        box.value = ''
+      }
+    })
+  </script>
+</body>
+</html>
