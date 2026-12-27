@@ -47,9 +47,10 @@ className={`task flex gap-2.5 items-start p-2.5 ${task.is_current ? 'now' : ''} 
 : <input type="checkbox" className="check mt-0.5" checked={task.is_completed} onChange={() => store.toggle(task)} aria-label="Complete" />}
 <div className="flex-1 min-w-0">
 <button className="w-full text-left" onClick={open}>
-<div className={`whitespace-pre-wrap break-words ${task.is_completed ? 'line-through mut' : ''}`}>{task.title}</div>
+<div className={`whitespace-pre-wrap break-words ${task.is_completed ? 'mut' : ''}`}>{task.title}</div>
 {task.is_current && <div className="text-xs text-(--now)">Working on now</div>}
-{(showPie || list || skipped || due || kind || task.priority || !!task.tags?.length || task.notes) && <div className="flex flex-wrap gap-1.5 mt-1.5">
+{(task.is_completed || showPie || list || skipped || due || kind || task.priority || !!task.tags?.length || task.notes) && <div className="flex flex-wrap gap-1.5 mt-1.5">
+{task.is_completed && <span className="chip done">✓ {regular ? 'Done today' : 'Done'}</span>}
 {showPie && <span className="chip">{pct}%</span>}
 <PriorityChip value={task.priority} />
 {list && <span className="chip"><i className="dot" style={{ background: hue(list.id) }} />{list.name}</span>}
@@ -69,64 +70,4 @@ className={`task flex gap-2.5 items-start p-2.5 ${task.is_current ? 'now' : ''} 
 </div>
 <button className={`icon-btn star ${task.is_important ? 'on' : ''}`} aria-label="Important" aria-pressed={task.is_important} onClick={() => store.edit('tasks', task.id, { is_important: !task.is_important })}><Icon name="star" /></button>
 </div>
-}
-export function Detail({ task, store, close, onDelete }: { task: Task; store: Store; close: () => void; onDelete: () => void }) {
-const [title, setTitle] = useState(task.title)
-const set = (p: Partial<Task>) => store.edit('tasks', task.id, p)
-const saveTitle = () => { if (title.trim() && title !== task.title) set({ title: title.trim() }) }
-const inDay = task.my_day_date === iso()
-const home = store.data.lists.find(l => l.is_my_day)?.id === task.list_id
-const local = task.reminder_at ? new Date(new Date(task.reminder_at).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''
-const current = () => {
-store.data.tasks.filter(t => t.is_current && t.id !== task.id).forEach(t => store.edit('tasks', t.id, { is_current: false }))
-set({ is_current: !task.is_current, my_day_date: iso() })
-}
-const rDate = local.slice(0, 10), rTime = local.slice(11, 16)
-const remind = (d: string, t: string) => { if ('Notification' in window) Notification.requestPermission(); set({ reminder_at: d ? new Date(`${d}T${t || '00:00'}`).toISOString() : null }) }
-const done = () => { saveTitle(); close() }
-const plan = (p: Partial<Task>) => set({ ...p, ...(p.repeat_days && { due_date: nextOn(task.repeat_rule!, p.repeat_days, iso()) }) })
-const repeat = (value: Task['repeat_rule'] | '') => {
-const rule = value || null, now = new Date()
-const days = rule === 'weekly' ? [now.getDay()] : rule === 'monthly' ? [now.getDate()] : null
-set({ repeat_rule: rule, ...((days || 'repeat_days' in task) && { repeat_days: days, remind_days: null }), ...(!rule && 'remind_time' in task && { remind_time: null }), ...(rule && { due_date: iso(), reminder_at: null }) })
-}
-const [drag, setDrag] = useState<number | null>(null) // slider value until released, so one change is saved
-const subs = subsOf(store, task.id)
-const progress = subs.length ? Math.round(subs.filter(s => s.is_completed).length * 100 / subs.length) : drag ?? percent(task)
-const saveProgress = () => {
-if (drag === null) return
-setDrag(null)
-if (drag === 100) store.toggle(task)
-else set(drag ? { progress_done: drag, progress_total: 100 } : { progress_done: null, progress_total: null })
-}
-return <>
-<button className="scrim scrim-detail" aria-label="Close task" onClick={done} />
-<aside className="panel">
-<div className="panel-head"><h2>Task details</h2><button className="btn" onClick={done}>Done</button></div>
-<textarea rows={5} value={title} onChange={e => setTitle(e.target.value)} onBlur={saveTitle} onKeyDown={submitKey(saveTitle)} />
-{store.upgraded && <>
-<Notes value={task.notes ?? ''} save={notes => set({ notes: notes.trim() ? notes : null })} />
-<div className="row"><span>Priority</span><PrioritySelect value={task.priority} onChange={priority => set({ priority })} /></div>
-<TagInput value={task.tags ?? []} onChange={tags => set({ tags: tags.length ? tags : null })} known={store.data.tasks.flatMap(t => t.tags ?? [])} />
-</>}
-{!home && !isRegular(task) && <button className="btn" onClick={() => set(inDay ? { my_day_date: null, is_current: false } : { my_day_date: iso() })}>{inDay ? 'Remove from My Day' : 'Add to My Day'}</button>}
-<label className="mut">List <select value={task.list_id} onChange={e => set({ list_id: e.target.value, group_id: null })}>{store.data.lists.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-{!task.is_completed && <button className="btn" onClick={current}>{task.is_current ? 'Stop working on this' : 'Work on this now'}</button>}
-{!task.is_completed && <div>
-<div className="flex justify-between"><span className="mut">Progress</span><b>{progress}%</b></div>
-{subs.length > 0 ? <p className="mut text-xs">Counted from subtasks.</p> : <input type="range" className="progress" min={0} max={100} step={10} value={progress} aria-label="Progress" onChange={e => setDrag(+e.target.value)} onPointerUp={saveProgress} onKeyUp={saveProgress} onBlur={saveProgress} />}
-</div>}
-{!isRegular(task) && <>
-<div className="row"><span>Due date</span><DateField label="Due date" value={task.due_date ?? ''} onChange={v => set({ due_date: v || null, ...(!v && { due_time: null }) })} /></div>
-<div className="row"><span>Time</span><TimeField label="Due time" value={task.due_time?.slice(0, 5) ?? ''} onChange={v => set({ due_time: v || null, due_date: task.due_date ?? iso() })} /></div>
-<div className="row"><span>Remind me</span><div className="stack"><DateField label="Reminder date" value={rDate} onChange={v => remind(v, rTime)} /><TimeField label="Reminder time" value={rTime} onChange={v => remind(rDate || (v && iso()), v)} /></div></div>
-</>}
-{isRegular(task) && <Schedule plan={task} set={plan} />}
-<label className="mut">Repeat <select value={task.repeat_rule ?? ''} onChange={e => repeat(e.target.value as Task['repeat_rule'] | '')}>
-<option value="">Never</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
-<h3 className="font-semibold">Subtasks</h3>
-<Subtasks taskId={task.id} store={store} />
-<button className="danger" onClick={onDelete}>Delete task</button>
-</aside>
-</>
 }

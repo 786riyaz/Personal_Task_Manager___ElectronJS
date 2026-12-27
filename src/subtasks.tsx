@@ -33,13 +33,15 @@ export function Subtasks({ taskId, store }: { taskId: string; store: Store }) {
     if (i < 0 || j < 0 || i === j) return
     arrayMove(subs, i, j).forEach((s, n) => { if (s.position !== n) store.edit('subtasks', s.id, { position: n }) })
   }
+  const add = () => { if (text.trim()) { store.add('subtasks', { task_id: taskId, title: text.trim(), is_completed: false }); setText('') } }
   return <div className="flex flex-col gap-1">
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={dragEnd}>
       <SortableContext items={subs.map(s => s.id)} strategy={verticalListSortingStrategy}>{subs.map(s => <SubRow key={s.id} sub={s} store={store} />)}</SortableContext>
     </DndContext>
-    <input value={text} placeholder="Add a subtask and press Enter" onChange={e => setText(e.target.value)} onKeyDown={e => {
-      if (e.key === 'Enter' && text.trim()) { store.add('subtasks', { task_id: taskId, title: text.trim(), is_completed: false }); setText('') }
-    }} />
+    <div className="flex gap-2">
+      <input className="flex-1 min-w-0" value={text} aria-label="Add a subtask" placeholder="Add a subtask" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) add() }} />
+      <button type="button" className="ghost" onClick={add}><Icon name="plus" /> Add</button>
+    </div>
   </div>
 }
 

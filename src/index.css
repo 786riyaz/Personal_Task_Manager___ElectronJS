@@ -86,7 +86,7 @@ summary::before{content:'▸';margin-right:.5rem}details[open]>summary::before{c
 .event{display:flex;gap:.6rem;align-items:center;width:100%;min-height:44px;padding:.4rem .7rem;margin-bottom:.35rem;text-align:left;border-radius:10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand)}
 .event small{flex:none;color:var(--mut);font-weight:700}
 .event span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.event.is-done{opacity:.6;text-decoration:line-through}
+.event.is-done{opacity:.75}
 .agenda{margin-top:1rem}.agenda h2{font-weight:800;margin-bottom:.5rem}
 .week{display:grid;gap:.6rem}
 .week section{background:var(--side);border:1px solid var(--line);border-radius:14px;padding:.6rem;min-width:0}
@@ -209,3 +209,79 @@ input.progress{display:block;width:100%;min-height:28px;padding:0;border:0;backg
 
 /* narrow windows always show one column, so the toggle is hidden */
 @media(max-width:1100px){.cols-toggle{display:none}}
+
+/* day title with its add button, and the "done" tick */
+@layer components {
+.day-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem}
+.day-head h2,.day-head h3{margin:0}
+.week section{min-height:0}
+.chip.done{color:var(--brand);font-weight:700}
+.event .tick{margin-left:auto;flex:none;display:grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--brand);color:var(--on);font-size:.75rem}
+.titles .event .tick{width:.9rem;height:.9rem;font-size:.6rem}
+}
+
+/* "New task" button and window */
+@layer components {
+.fab{position:fixed;right:1rem;bottom:calc(80px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;justify-content:center;gap:.5rem;width:60px;height:60px;border-radius:20px;background:var(--brand);color:var(--on);font-weight:800;box-shadow:0 8px 22px #0006}
+.fab span{display:none}
+.has-focus .fab{bottom:calc(200px + env(safe-area-inset-bottom))}
+.nt-scrim{position:fixed;inset:0;z-index:40;background:#0009;display:flex;align-items:stretch;justify-content:center}
+.nt{display:flex;flex-direction:column;width:100%;height:100dvh;background:var(--bg,#0f171c);overflow:hidden}
+.nt header{display:flex;align-items:center;gap:.5rem;padding:calc(.6rem + env(safe-area-inset-top)) .9rem .6rem;border-bottom:1px solid var(--line)}
+.nt header h2{flex:1;font-size:1.3rem;font-weight:800}
+.nt header .icon-btn{font-size:1.6rem}
+.nt-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:.9rem;display:flex;flex-direction:column;gap:1.1rem}
+.nt-body>*{flex-shrink:0}
+.nt-col{display:flex;flex-direction:column;gap:1.1rem;min-width:0}
+.nt h3{font-size:.85rem;font-weight:700;color:var(--brand);margin:0 0 .4rem .3rem}
+.nt-card{background:var(--card);border-radius:18px;padding:.9rem;display:flex;flex-direction:column;gap:.75rem}
+.nt textarea,.nt input:not([type=checkbox]):not([type=date]){font-size:16px}
+.nt .nt-title{width:100%;font-size:1.25rem;background:var(--card);border-radius:18px;padding:.9rem;resize:vertical}
+.nt-chips{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.nt-chip{min-height:38px;padding:0 .9rem;border-radius:20px;border:1px solid var(--line);font-weight:700;font-size:.85rem}
+.nt-chip.on{border-color:var(--brand);color:var(--brand);background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.nt .row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.nt-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;min-height:42px}
+.nt-switch{appearance:none;-webkit-appearance:none;width:44px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;padding:0;border:0;flex:none}
+.nt-switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:left .15s}
+.nt-switch:checked{background:color-mix(in srgb,var(--brand) 55%,transparent)}
+.nt-switch:checked::after{left:23px;background:var(--brand)}
+.nt .nt-range{width:100%;accent-color:var(--brand);padding:0;border:0;background:transparent}
+.nt footer{padding:.8rem .9rem calc(.8rem + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.nt footer .btn{width:100%;min-height:48px}
+@media(min-width:700px){
+.nt-scrim{align-items:center;padding:1rem}
+.nt{height:auto;max-height:min(92dvh,860px);max-width:960px;border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px #0008}
+.nt footer{display:flex;justify-content:flex-end}
+.nt footer .btn{width:auto;min-width:180px}
+.nt-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start}
+.nt-wide{grid-column:1/-1}
+}
+@media(min-width:900px){
+.fab{width:auto;height:52px;padding:0 1.25rem;bottom:1.25rem;right:1.25rem;border-radius:16px}
+.fab span{display:inline}
+.has-focus .fab{bottom:10rem}
+}
+}
+
+/* edit task footer */
+@layer components {
+.nt:focus{outline:none}
+.nt footer.nt-actions{display:flex;gap:.6rem;justify-content:space-between;flex-wrap:wrap}
+.nt footer.nt-actions>*{flex:1;width:auto;min-width:0;min-height:48px}
+@media(min-width:700px){.nt footer.nt-actions{justify-content:flex-end}.nt footer.nt-actions>*{flex:none;min-width:130px}.nt footer.nt-actions .danger{margin-right:auto}}
+}
+
+
+/* week view: one day under the other; "New task" beside the page title */
+@layer components {
+.week{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+.week section{padding:.75rem}
+.week h3 span{display:inline;margin-left:.3rem}
+.week .event{flex-direction:row;align-items:center;gap:.6rem;font-size:.9rem}
+.week .event span{width:auto}
+.top-title{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.top-title h1{margin-right:auto}
+.fab{display:none}
+.nt span,.nt p{user-select:text}
+}

@@ -7,7 +7,9 @@ import { DndContext, DragEndEvent, PointerSensor, KeyboardSensor, useSensor, use
 import { SortableContext, arrayMove, verticalListSortingStrategy, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { sb, Task, isSkipped, isRegular, onToday, nextOn, iso, shift, formatDate, weekday } from './lib'
 import { useData } from './data'
-import { Composer, Detail, Row, Zone } from './ui'
+import { Row, Zone } from './ui'
+import { Detail } from './detail'
+import { NewTask } from './newtask'
 import { ListItem, Report, useReminders, NotifyButton, Dialogs, ask, hue } from './extras'
 import { Calendar, Trash, Backup, DateChips } from './features'
 import { DateField, TimeField } from './fields'
@@ -131,51 +133,9 @@ position = prev == null ? next - 1000 : next == null ? prev + 1000 : (prev + nex
 } else if (task.list_id === list_id && task.group_id === group_id) return
 store.edit('tasks', task.id, { list_id, group_id, position })
 }
-const blank: Plan = { repeat_rule: 'daily', repeat_days: null, due_time: null, remind_days: null, remind_time: null }
-const [plan, setPlan] = useState<Plan>(blank)
-const [drafts, setDrafts] = useState<string[]>([])
+const [adding, setAdding] = useState<null | { day?: string }>(null)
 const [menu, setMenu] = useState<MenuAt | null>(null)
-// Regular Task add box stays one line until clicked
-const [planOpen, setPlanOpen] = useState(false)
-useEffect(() => {
-setPlanOpen(false)
-const away = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest('.composer,dialog')) setPlanOpen(false) }
-addEventListener('pointerdown', away)
-return () => removeEventListener('pointerdown', away)
-}, [view])
-const saveDrafts = (taskId: string) => {
-drafts.forEach((title, i) => store.add('subtasks', { task_id: taskId, title, is_completed: false, position: Date.now() + i }))
-setDrafts([])
-}
-const [meta, setMeta] = useState<Meta>(noMeta)
-const metaFields = () => ({ ...(meta.priority && { priority: meta.priority }), ...(meta.tags.length && { tags: meta.tags }) })
-const addTask = (text: string) => {
-const q = quickAdd(text, view !== 'daily', store.upgraded)
-const title = q.title
-const extraMeta = { ...metaFields(), ...(q.priority && { priority: q.priority }), ...(q.tags.length && { tags: [...new Set([...meta.tags, ...q.tags.map(x => allTags(tasks).find(k => k.toLowerCase() === x) ?? x)])] }) }
-setPlanOpen(false)
-// a new task must not vanish behind the current filter
-if (filtering && !matches(extraMeta, filter)) setFilter(noFilter)
-setMeta(noMeta)
-if (view === 'daily') {
-if (!home) return
-const extra = Object.fromEntries(Object.entries(plan).filter(([, v]) => v !== null)) as Partial<Task>
-saveDrafts(store.newTask({ ...extra, ...(q.time && { due_time: q.time }), ...extraMeta, title, list_id: home.id, due_date: nextOn(plan.repeat_rule!, plan.repeat_days ?? [], today) }))
-return setPlan(blank)
-}
-const list_id = list?.id ?? (lists.some(l => l.id === target) ? target : home?.id)
-if (!list_id) return alert('Create a list first.')
-const day = q.date || date, at = q.time || time
-saveDrafts(store.newTask({ ...extraMeta, title, list_id, group_id: groups.some(g => g.id === group) ? group : null,
-my_day_date: view === 'myday' ? today : null, is_important: view === 'important', due_date: day || (at || view === 'planned' ? today : null), due_time: at || null }))
-setDate(''); setTime('')
-}
-const addOn = (day: string) => ask(`New task on ${formatDate(day)}`).then(text => {
-if (!text?.trim() || !home) return
-const q = quickAdd(text.trim(), false, store.upgraded)
-store.newTask({ title: q.title, list_id: home.id, due_date: day, due_time: q.time || null, my_day_date: day === today ? today : null,
-...(q.priority && { priority: q.priority }), ...(q.tags.length && { tags: q.tags.map(x => tags.find(k => k.toLowerCase() === x) ?? x) }) })
-})
+const addOn = (day: string) => setAdding({ day })
 const remove = (t: Task) => { store.remove('tasks', t.id); setUndo(() => () => store.edit('tasks', t.id, { deleted_at: null })); setOpenId(null) }
 const rename = (t: 'lists' | 'task_groups', id: string, old: string) => ask('Rename', old).then(v => { if (v?.trim()) store.edit(t, id, { name: v.trim() }) })
 const tasksRef = useRef(tasks); tasksRef.current = tasks
@@ -193,12 +153,13 @@ return window.desktop.onQuickTask(take)
 }, [home?.id])
 useEffect(() => {
 const keys = (e: KeyboardEvent) => {
+if (document.querySelector('.nt')) return // the task window handles its own keys
 if (e.key === 'Escape') return setOpenId(null)
 if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input,textarea,select')) return
 const views: Record<string, string> = { '1': 'myday', '2': 'important', '3': 'planned', r: 'report' }
 if (views[e.key]) setView(views[e.key])
 else if (e.key === 't') setTheme(v => v === 'dark' ? 'light' : 'dark')
-else if (e.key === 'n') { e.preventDefault(); document.querySelector('textarea')?.focus() }
+else if (e.key === 'n') { e.preventDefault(); setAdding({}) }
 else if (e.key === '/') { e.preventDefault(); document.querySelector<HTMLInputElement>('#search')?.focus() }
 }
 addEventListener('keydown', keys)
@@ -240,6 +201,7 @@ return <DndContext sensors={sensors} collisionDetection={args => pointerWithin({
 <button className="danger" onClick={() => ask('Move this list and its tasks to Trash?', '', true).then(v => { if (v) { store.remove('lists', list.id); setView('myday') } })}>Delete</button></>}
 </>}
 </div>}
+{!['trash', 'settings'].includes(view) && <button type="button" className="btn new-top" title="New task (N)" onClick={() => setAdding({})}><Icon name="plus" /> New task</button>}
 </div>
 {view === 'myday' && <>
 <p className="mut">{weekday(today, true)}, {formatDate(today)}. {total ? `${doneToday} of ${total} done today.` : 'Nothing planned yet.'}</p>
@@ -265,29 +227,6 @@ return <DndContext sensors={sensors} collisionDetection={args => pointerWithin({
 <button className="danger mt-1" onClick={() => ask('Type DELETE to remove every task in all lists').then(v => { if (v?.trim() === 'DELETE') { store.wipe(); setOpenId(null); setUndo(null) } })}>Delete all tasks</button>
 <button className="danger mt-1" onClick={() => ask('Type DELETE to remove all tasks, groups and lists').then(v => { if (v?.trim() === 'DELETE') { store.wipeData(); setView('myday'); setOpenId(null); setUndo(null) } })}>Delete all data</button>
 </details>
-</div>}
-{view !== 'search' && !PAGES.includes(view) && <div className="box composer" onFocus={() => setPlanOpen(true)} onClick={e => { if (!(e.target as HTMLElement).closest('button')) setPlanOpen(true) }}>
-<Composer onSave={addTask} placeholder="Add a task" />
-<div className={view === 'daily' && !planOpen ? 'hidden' : 'contents'}>
-<DraftSubtasks value={drafts} onChange={setDrafts} />
-{view === 'daily' ? <div className="mt-3 flex flex-col gap-2 max-w-xl">
-<select className="self-start" aria-label="Repeats" value={plan.repeat_rule!} onChange={e => { const rule = e.target.value as Plan['repeat_rule']; const now = new Date(); setPlan({ ...plan, repeat_rule: rule, repeat_days: rule === 'weekly' ? [now.getDay()] : rule === 'monthly' ? [now.getDate()] : null, remind_days: null }) }}>
-<option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
-<Schedule plan={plan} set={p => setPlan(v => ({ ...v, ...p }))} />
-</div> : <>
-<button type="button" className="toggle" aria-expanded={more} onClick={() => setMore(!more)}><Icon name="planned" /> {date || time ? 'Schedule set' : 'Set date and time'}</button>
-{(more || date || time) && <div className="schedule">
-<DateChips value={date} set={setDate} />
-<DateField label="Due date" value={date} onChange={setDate} />
-<TimeField label="Due time" value={time} onChange={setTime} />
-</div>}
-</>}
-{store.upgraded && <MetaPicker value={meta} onChange={setMeta} known={tags} />}
-{view !== 'daily' && ((!list && lists.length > 0) || groups.length > 0) && <div className="schedule">
-{!list && lists.length > 0 && <select value={target} onChange={e => setTarget(e.target.value)} aria-label="List">{lists.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select>}
-{groups.length > 0 && <select value={group} onChange={e => setGroup(e.target.value)} aria-label="Group"><option value="">No group</option>{groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>}
-</div>}
-</div>
 </div>}
 {list ? <>
 <Zone id="none" data={{ list_id: list.id, group_id: null }} className={groups.length ? 'min-h-2' : ''}>{rows(active.filter(t => !t.group_id && t.list_id === list.id))}</Zone>
@@ -321,6 +260,12 @@ return items.length > 0 && <section key={rule} className="mt-3"><h2 className="f
 </main>
 </div>
 <Dialogs />
+{adding && <NewTask store={store} view={view} listId={view === 'myday' ? home?.id : list?.id} homeId={home?.id} day={adding.day} close={() => setAdding(null)}
+added={(extra, repeats) => {
+if (filtering && !matches(extra, filter)) setFilter(noFilter)
+// a one-time task would not show on the Regular Task page
+if (view === 'daily' && !repeats) setView('myday')
+}} />}
 {menu && <TaskMenu at={menu} store={store} close={() => setMenu(null)} edit={() => setOpenId(menu.id)} remove={remove} />}
 <FocusTimer task={current} store={store} open={setOpenId} />
 {open && <Detail key={open.id} task={open} store={store} close={() => setOpenId(null)} onDelete={() => remove(open)} />}

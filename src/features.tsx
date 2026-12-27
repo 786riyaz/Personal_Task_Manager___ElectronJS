@@ -22,7 +22,7 @@ const later = (t: Task, d: string) => !!t.repeat_rule && d >= iso() && (!t.due_d
 const on = (d: string) => tasks.filter(t => t.due_date === d || later(t, d)).sort((a, b) => (a.due_time ?? '99').localeCompare(b.due_time ?? '99'))
 const go = (n: number) => { const s = n ? step + n : 0; setStep(s); setPicked(n ? iso(mode === 'week' ? new Date(y, m, now.getDate() + s * 7) : new Date(y, m + s, 1)) : iso()) }
 const event = (t: Task, d: string) => <button key={t.id} className={`event ${t.is_completed && t.due_date === d ? 'is-done' : ''}`} onClick={() => open(t.id)}>
-{t.due_time && <small>{formatTime(t.due_time)}</small>}<span>{t.title}</span></button>
+{t.due_time && <small>{formatTime(t.due_time)}</small>}<span>{t.title}</span>{t.is_completed && t.due_date === d && <b className="tick" title="Done" aria-label="Done">✓</b>}</button>
 return <div className="cal">
 <div className="cal-bar">
 <b>{mode === 'month' ? first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : `${formatDate(days[0])} to ${formatDate(days[6])}`}</b>
@@ -34,8 +34,8 @@ const dx = e.changedTouches[0].clientX - touch.current[0], dy = e.changedTouches
 if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(dx < 0 ? 1 : -1)
 }}>
 {mode === 'week' ? <div className="week">{days.map(d => <section key={d} className={d === iso() ? 'today' : ''}>
-<h3>{weekday(d)} <span>{formatDate(d)}</span></h3>
-<div>{on(d).map(t => event(t, d))}{!on(d).length && <p className="mut">No tasks</p>}<button className="ghost sm" onClick={() => add(d)}>+ Add task</button></div>
+<div className="day-head"><h3>{weekday(d)} <span>{formatDate(d)}</span></h3><button className="ghost sm" onClick={() => add(d)}>+ Add task</button></div>
+<div>{on(d).map(t => event(t, d))}{!on(d).length && <p className="mut">No tasks</p>}</div>
 </section>)}</div>
 : <>
 <div className="month">
@@ -46,7 +46,7 @@ if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(dx < 0 ? 1 : -1)
 <div className="dots">{list.slice(0, 3).map(t => <i key={t.id} />)}</div>
 </div> })}
 </div>
-<section className="agenda"><h2>{weekday(picked, true)}, {formatDate(picked)}</h2>{on(picked).map(t => event(t, picked))}{!on(picked).length && <p className="mut">Nothing due on this day.</p>}<button className="ghost sm" onClick={() => add(picked)}>+ Add task</button></section>
+<section className="agenda"><div className="day-head"><h2>{weekday(picked, true)}, {formatDate(picked)}</h2><button className="ghost sm" onClick={() => add(picked)}>+ Add task</button></div>{on(picked).map(t => event(t, picked))}{!on(picked).length && <p className="mut">Nothing due on this day.</p>}</section>
 </>}
 </div>
 </div>
