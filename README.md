@@ -1,6 +1,6 @@
 # Personal Task Manager
 
-**Personal Task Manager on every platform:** [Web](https://786riyaz.github.io/Personal_Task_Manager___React_JS/) · [Windows](https://github.com/786riyaz/Personal_Task_Manager___ElectronJS/releases/tag/v1.4.4) · [Android APK](https://github.com/786riyaz/Personal_Task_Manager___React_Native/releases/tag/v1.2.1)
+**Personal Task Manager on every platform:** [Web](https://786riyaz.github.io/Personal_Task_Manager___React_JS/) · [Windows](https://github.com/786riyaz/Personal_Task_Manager___ElectronJS/releases/latest) · [Android APK](https://github.com/786riyaz/Personal_Task_Manager___React_Native/releases/latest)
 
 ## Run
 1. Put your existing `.env` in this folder (see `.env.example`).
@@ -51,5 +51,5 @@ Every app has a **Get App** menu that links to the others. All of them use the s
 | Platform | Get it | Source |
 |---|---|---|
 | Web | [Open the app](https://786riyaz.github.io/Personal_Task_Manager___React_JS/) | [Repository](https://github.com/786riyaz/Personal_Task_Manager___React_JS) |
-| **Windows** (this project) | [Download v1.4.4](https://github.com/786riyaz/Personal_Task_Manager___ElectronJS/releases/tag/v1.4.4) | [Repository](https://github.com/786riyaz/Personal_Task_Manager___ElectronJS) |
-| Android | [Download APK v1.2.1](https://github.com/786riyaz/Personal_Task_Manager___React_Native/releases/tag/v1.2.1) | [Repository](https://github.com/786riyaz/Personal_Task_Manager___React_Native) |
+| **Windows** (this project) | [Download latest installer](https://github.com/786riyaz/Personal_Task_Manager___ElectronJS/releases/latest) | [Repository](https://github.com/786riyaz/Personal_Task_Manager___ElectronJS) |
+| Android | [Download latest APK](https://github.com/786riyaz/Personal_Task_Manager___React_Native/releases/latest) | [Repository](https://github.com/786riyaz/Personal_Task_Manager___React_Native) |
