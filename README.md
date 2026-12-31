@@ -80,12 +80,15 @@ The application is built with Electron, React and Supabase. It adds what a brows
 
 <table>
 <tr>
-<td align="center" valign="top" width="50%"><img src="00_UT/06-calendar-month.png" alt="Calendar" width="100%"><br><sub>Calendar</sub></td>
-<td align="center" valign="top" width="50%"><img src="00_UT/07-weekly-report.png" alt="Weekly report" width="100%"><br><sub>Weekly report</sub></td>
+<td align="center" valign="top" width="50%"><img src="00_UT/06-calendar-month.png" alt="Calendar" width="100%"><br><sub>Calendar-Month</sub></td>
+<td align="center" valign="top" width="50%"><img src="00_UT/06-calendar-week.png" alt="Calendar" width="100%"><br><sub>Calendar-Week</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top" width="50%"><img src="00_UT/08-streaks-and-history.png" alt="Streaks and history" width="100%"><br><sub>Streaks and history</sub></td>
 <td align="center" valign="top" width="50%"><img src="00_UT/09-trash.png" alt="Trash" width="100%"><br><sub>Trash</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="00_UT/07-weekly-report.png" alt="Weekly report" width="100%"><br><sub>Weekly report</sub></td>
 </tr>
 </table>
 
