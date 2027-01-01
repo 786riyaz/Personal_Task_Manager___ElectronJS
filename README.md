@@ -60,6 +60,12 @@ The application is built with Electron, React and Supabase. It adds what a brows
 
 ## Screenshots
 
+### Sign in
+
+<p align="center">
+  <img src="00_UT/00-login-register-screen.png" alt="Sign in and sign up" width="70%">
+</p>
+
 ### Planning your day
 
 <table>
@@ -80,8 +86,8 @@ The application is built with Electron, React and Supabase. It adds what a brows
 
 <table>
 <tr>
-<td align="center" valign="top" width="50%"><img src="00_UT/06-calendar-month.png" alt="Calendar" width="100%"><br><sub>Calendar-Month</sub></td>
-<td align="center" valign="top" width="50%"><img src="00_UT/06-calendar-week.png" alt="Calendar" width="100%"><br><sub>Calendar-Week</sub></td>
+<td align="center" valign="top" width="50%"><img src="00_UT/06-calendar-month.png" alt="Calendar: month" width="100%"><br><sub>Calendar: month</sub></td>
+<td align="center" valign="top" width="50%"><img src="00_UT/06-calendar-week.png" alt="Calendar: week" width="100%"><br><sub>Calendar: week</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top" width="50%"><img src="00_UT/08-streaks-and-history.png" alt="Streaks and history" width="100%"><br><sub>Streaks and history</sub></td>
