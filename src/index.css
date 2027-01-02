@@ -298,3 +298,9 @@ input.progress{display:block;width:100%;min-height:28px;padding:0;border:0;backg
 .get-app-menu a:hover,.get-app-menu a:focus-visible{background:var(--card)}
 @media(min-width:900px){.get-app-menu{left:var(--x);right:auto;bottom:var(--y);min-width:300px}}
 }
+
+/* remaining tasks beside a list; colour dot inside a chip */
+@layer components {
+.count{flex:none;min-width:1.5rem;margin:0 .6rem 0 .4rem;padding:0 .35rem;border-radius:9px;background:var(--line);color:var(--ink);font-size:.72rem;font-weight:800;text-align:center;line-height:1.35rem}
+.nt-chip .dot{vertical-align:middle}
+}

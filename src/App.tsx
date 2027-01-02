@@ -11,7 +11,7 @@ import { useData } from './data'
 import { Row, Zone } from './ui'
 import { Detail } from './detail'
 import { NewTask } from './newtask'
-import { ListItem, Report, useReminders, NotifyButton, Dialogs, ask, hue } from './extras'
+import { ListItem, Report, useReminders, NotifyButton, Dialogs, ask, hue, assignListColours } from './extras'
 import { Calendar, Trash, Backup, DateChips } from './features'
 import { DateField, TimeField } from './fields'
 import { Icon } from './icons'
@@ -92,6 +92,7 @@ const suggestions = view === 'myday' ? tasks.filter(t => !t.is_completed && !isR
 const open = tasks.find(t => t.id === openId)
 const doneToday = inView.filter(t => t.is_completed).filter(t => t.completed_at && iso(new Date(t.completed_at)) === today).length
 const total = inView.filter(t => !t.is_completed).length + doneToday
+assignListColours(store.all.lists) // before anything below draws a list colour
 const accent = view === 'myday' ? '#ffc857' : view === 'important' ? '#ff8fab' : view === 'planned' ? '#5eead4' : lists.some(l => l.id === view) ? hue(view) : '#a78bfa'
 function dragEnd({ active: a, over }: DragEndEvent) {
 const task = tasks.find(t => t.id === a.id), to = over?.data.current as any
@@ -182,7 +183,7 @@ return <DndContext sensors={sensors} collisionDetection={args => pointerWithin({
 {['daily', 'important', 'planned', 'all', 'calendar', 'report', 'streaks', 'trash'].map(k => <button key={k} className={nav(k)} onClick={() => setView(k)}><Icon name={k} /> {smart[k][0]}</button>)}
 <h3 className="side-title">My lists</h3>
 <SortableContext items={others.map(l => 'list:' + l.id)} strategy={verticalListSortingStrategy}>
-{others.map(l => <ListItem key={l.id} list={l} active={view === l.id} open={() => setView(l.id)} />)}</SortableContext>
+{others.map(l => <ListItem key={l.id} list={l} active={view === l.id} open={() => setView(l.id)} count={tasks.filter(t => t.list_id === l.id && !t.is_completed).length} />)}</SortableContext>
 <button className="ghost" onClick={newList}><Icon name="plus" /> New list</button>
 {!others.length && <button className="btn" onClick={() => ['Work', 'Personal', 'Grocery', 'Learning', 'Entertainment'].forEach((name, i) => store.add('lists', { name, position: i }))}>Add default lists</button>}
 <div className="side-foot">

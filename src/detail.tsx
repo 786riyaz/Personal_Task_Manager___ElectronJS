@@ -1,3 +1,4 @@
+import { hue } from './extras'
 // Edit a task: the same window and sections as "New task". Every change saves by itself.
 import { useEffect, useRef, useState } from 'react'
 import { Store } from './data'
@@ -62,7 +63,7 @@ if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.p
 <button type="button" className="icon-btn" aria-label="Close" onClick={done}>×</button>
 <h2>{regular ? 'Edit regular task' : 'Edit task'}</h2>
 <button type="button" className={`icon-btn star ${task.is_important ? 'on' : ''}`} aria-label="Important" aria-pressed={task.is_important} onClick={() => set({ is_important: !task.is_important })}><Icon name="important" /></button>
-<button type="button" className="btn" onClick={done}>Done</button>
+<button type="button" className="btn" onClick={() => { saveTitle(); store.toggle(latest.current.task); close() }}>{task.is_completed ? 'Reopen task' : 'Mark complete'}</button>
 </header>
 <div className="nt-body">
 <div className="nt-wide">
@@ -79,6 +80,7 @@ if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.p
 {regular ? <Schedule plan={task} set={plan} /> : <>
 <div className="nt-chips">
 {([['Today', today], ['Tomorrow', shift(1)], ['Next week', shift(7)]] as const).map(([name, d]) => <Chip key={name} on={task.due_date === d} onClick={() => set(task.due_date === d ? { due_date: null, due_time: null } : { due_date: d })}>{name}</Chip>)}
+<Chip on={!task.due_date && !task.reminder_at} onClick={() => set({ due_date: null, due_time: null, reminder_at: null })}>No date</Chip>
 </div>
 <Line label="Due date"><DateField label="Due date" value={task.due_date ?? ''} onChange={v => set({ due_date: v || null, ...(!v && { due_time: null }) })} /></Line>
 <Line label="Time"><TimeField label="Due time" value={task.due_time?.slice(0, 5) ?? ''} onChange={v => set({ due_time: v || null, due_date: task.due_date ?? today })} /></Line>
@@ -87,7 +89,7 @@ if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.p
 </>}
 </Section>
 <Section title="List">
-<div className="nt-chips">{lists.map(l => <Chip key={l.id} on={l.id === task.list_id} onClick={() => { if (l.id !== task.list_id) set({ list_id: l.id, group_id: null }) }}>{l.name}</Chip>)}</div>
+<div className="nt-chips">{lists.map(l => <Chip key={l.id} on={l.id === task.list_id} onClick={() => { if (l.id !== task.list_id) set({ list_id: l.id, group_id: null }) }}><i className="dot" style={{ background: hue(l.id) }} />{l.name}</Chip>)}</div>
 {groups.length > 0 && <div className="nt-chips">{[{ id: '', name: 'No group' }, ...groups].map(g => <Chip key={g.id} on={g.id === (task.group_id ?? '')} onClick={() => set({ group_id: g.id || null })}>{g.name}</Chip>)}</div>}
 </Section>
 <Section title="Options">
@@ -116,7 +118,7 @@ if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.p
 <footer className="nt-actions">
 <button type="button" className="danger" onClick={onDelete}><Icon name="trash" /> Delete</button>
 {canSkip && <button type="button" className="ghost" onClick={() => set({ is_current: false, skip_dates: skipped ? task.skip_dates!.filter(d => d !== today) : [...(task.skip_dates ?? []), today] })}>{skipped ? 'Undo skip' : 'Skip today'}</button>}
-<button type="button" className="btn" onClick={() => { saveTitle(); store.toggle(latest.current.task); close() }}>{task.is_completed ? 'Reopen task' : 'Mark complete'}</button>
+<button type="button" className="btn" onClick={done}>Done</button>
 </footer>
 </div>
 </div>

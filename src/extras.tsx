@@ -4,12 +4,13 @@ import { CSS } from '@dnd-kit/utilities'
 import { Data, List, iso, shift, formatDate, formatTime, taskDays, onToday, occurs } from './lib'
 import { Icon } from "./icons"
 import { isQuiet, summaryDue } from './quiet'
-export function ListItem({ list, active, open }: { list: List; active: boolean; open: () => void }) {
+export function ListItem({ list, active, open, count }: { list: List; active: boolean; open: () => void; count: number }) {
 const s = useSortable({ id: 'list:' + list.id, data: { list_id: list.id, group_id: null } })
 return <div ref={s.setNodeRef} style={{ transform: CSS.Translate.toString(s.transform), transition: s.transition }}
 className={`item flex items-center ${active ? 'on' : ''} ${s.isOver ? 'outline-2 outline-dashed outline-(--acc)' : ''}`}>
 <button className="grip mut px-2 touch-none cursor-grab" aria-label={'Reorder ' + list.name} {...s.attributes} {...s.listeners}><Icon name="grip" /></button>
-<button className="flex-1 text-left py-2" onClick={open}><span className="inline-block w-3 h-3 rounded-full mr-2" style={{ background: hue(list.id) }} />{list.name}</button>
+<button className="flex-1 min-w-0 flex items-center text-left py-2" onClick={open}><span className="inline-block flex-none w-3 h-3 rounded-full mr-2" style={{ background: hue(list.id) }} /><span className="flex-1 min-w-0">{list.name}</span>
+{count > 0 && <span className="count" title={`${count} remaining`} aria-label={`${count} remaining`}>{count}</span>}</button>
 </div>
 }
 export const notify = (title: string, body: string, tag: string) => window.desktop.notify(title, body, tag.split(':')[1]) // reminder tags carry the task id
@@ -99,7 +100,26 @@ return <div>
 {data.lists.map(l => [l, done.filter(t => t.list_id === l.id).length] as const).filter(x => x[1]).map(([l, n]) => <p key={l.id}>{l.name}: {n}</p>)}
 </div>
 }
-export const hue = (id: string) => `hsl(${[...id].reduce((n, c) => n + c.charCodeAt(0) * 7, 0) % 360} 80% 70%)`
+// clearly different colours; no two lists share one
+const COLOURS = ['#4f9dff', '#ff6b6b', '#4cd07d', '#ffc233', '#b07cff', '#ff8fd0', '#2fd6d0', '#ff9442', '#a4d93a', '#7c83ff', '#e05cd6', '#c9a26b', '#5ac8fa', '#d94f70', '#8fbfa0', '#b8b8c8']
+let listColours = new Map<string, string>()
+const hash = (id: string) => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7)
+/** Oldest list first, so adding or reordering lists never changes the colour of an existing one */
+export function assignListColours(lists: (List & { created_at?: string })[]) {
+const next = new Map<string, string>(), used = new Set<string>()
+const oldest = [...lists].sort((a, b) => (a.created_at ?? '9999').localeCompare(b.created_at ?? '9999') || a.id.localeCompare(b.id))
+oldest.forEach((l, i) => {
+let colour = `hsl(${Math.round(i * 137.5) % 360} 75% 65%)` // beyond the palette
+for (let k = 0; k < COLOURS.length; k++) {
+const c = COLOURS[(hash(l.id) + k) % COLOURS.length]
+if (!used.has(c)) { colour = c; break }
+}
+used.add(colour)
+next.set(l.id, colour)
+})
+listColours = next
+}
+export const hue = (id: string) => listColours.get(id) ?? '#a78bfa'
 type Ask = { title: string; initial: string; yesNo: boolean; done: (v: string | null) => void }
 let show: (a: Ask) => void
 export const ask = (title: string, initial = '', yesNo = false) => new Promise<string | null>(done => show({ title, initial, yesNo, done }))

@@ -1,3 +1,4 @@
+import { hue } from './extras'
 // "New task" window, the same on every page: full screen on phones, a centred dialog on larger screens
 import { useState, useRef, type ReactNode } from 'react'
 import { Store } from './data'
@@ -106,6 +107,7 @@ if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save() 
 {rule ? <Schedule plan={plan} set={change} /> : <>
 <div className="nt-chips">
 {([['Today', today], ['Tomorrow', shift(1)], ['Next week', shift(7)]] as const).map(([name, d]) => <Chip key={name} on={date === d} onClick={() => { setDate(date === d ? '' : d); if (date !== d && !time) setTime(now) }}>{name}</Chip>)}
+<Chip on={!date && !rDate} onClick={() => { setDate(''); setTime(''); setOwn(null) }}>No date</Chip>
 </div>
 <Line label="Due date"><DateField label="Due date" value={date} onChange={v => { setDate(v); if (!v) setTime(''); else if (!time) setTime(now) }} /></Line>
 <Line label="Time"><TimeField label="Due time" value={time} onChange={setTime} /></Line>
@@ -114,7 +116,7 @@ if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save() 
 </>}
 </Section>
 <Section title="List">
-<div className="nt-chips">{lists.map(l => <Chip key={l.id} on={l.id === target} onClick={() => { setTarget(l.id); setGroup('') }}>{l.name}</Chip>)}</div>
+<div className="nt-chips">{lists.map(l => <Chip key={l.id} on={l.id === target} onClick={() => { setTarget(l.id); setGroup('') }}><i className="dot" style={{ background: hue(l.id) }} />{l.name}</Chip>)}</div>
 {groups.length > 0 && <div className="nt-chips">{[{ id: '', name: 'No group' }, ...groups].map(g => <Chip key={g.id} on={g.id === group} onClick={() => setGroup(g.id)}>{g.name}</Chip>)}</div>}
 </Section>
 <Section title="Options">
